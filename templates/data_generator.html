@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Synthetic Data Generator</h3>
+<div class="card stat-card p-4 mb-4">
+  <form method="post">
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Number of Records (1–5000)</label>
+        <input type="number" name="count" class="form-control" min="1" max="5000" value="50" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Min Visits (1–100)</label>
+        <input type="number" name="min_visits" class="form-control" min="1" max="100" value="1" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Max Visits (1–100)</label>
+        <input type="number" name="max_visits" class="form-control" min="1" max="100" value="18" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Date Range (Days Back)</label>
+        <input type="number" name="days_back" class="form-control" min="1" max="1095" value="180" required>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Select Age Groups</label>
+        <div class="border rounded p-2 bg-white">
+          {% for a in age_groups %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="age_groups" value="{{ a }}" id="age_{{ loop.index }}" checked>
+            <label class="form-check-label" for="age_{{ loop.index }}">{{ a }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Select Departments</label>
+        <div class="border rounded p-2 bg-white">
+          {% for d in departments %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="departments" value="{{ d }}" id="dept_{{ loop.index }}" checked>
+            <label class="form-check-label" for="dept_{{ loop.index }}">{{ d }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Select Research Cohorts</label>
+        <div class="border rounded p-2 bg-white">
+          {% for c in cohorts %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="cohorts" value="{{ c }}" id="cohort_{{ loop.index }}" checked>
+            <label class="form-check-label" for="cohort_{{ loop.index }}">{{ c }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Generate Selected Details & Save CSV</button>
+  </form>
+</div>
+
+{% if generated %}
+<div class="card stat-card p-3 mb-4">
+  <h6>Preview of Generated Records (First {{ generated|length }})</h6>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Record ID</th><th>Age Group</th><th>Department</th><th>Visits</th><th>Cohort</th><th>Timestamp</th></tr></thead>
+      <tbody>
+        {% for r in generated %}
+        <tr>
+          <td>{{ r.record_id }}</td><td>{{ r.age_group }}</td><td>{{ r.department }}</td>
+          <td>{{ r.visit_count }}</td><td>{{ r.cohort }}</td><td>{{ r.synthetic_timestamp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if datasets %}
+<div class="card stat-card p-3">
+  <h6>Generated & Uploaded Datasets</h6>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Filename</th><th>Count</th><th>Source</th><th>Created By</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for d in datasets %}
+      <tr>
+        <td>{{ d.filename }}</td><td>{{ d.count }}</td><td>{{ d.source }}</td><td>{{ d.created_by }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_dataset', filename=d.filename) }}">Download CSV</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Schema Validation Results</h3>
+{% if result %}
+<div class="card stat-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="mb-0">
+      <strong>File:</strong> {{ result.filename }} |
+      Valid: <span class="text-success fw-bold">{{ result.valid_count }}</span> |
+      Invalid: <span class="text-danger fw-bold">{{ result.invalid_count }}</span>
+    </p>
+    <span class="badge {% if result.quality_score >= 85 %}bg-success{% elif result.quality_score >= 70 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+      Quality: {{ result.quality_score }}% ({{ result.quality_grade }})
+    </span>
+  </div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Row</th><th>Record ID</th><th>Rejection Reasons</th></tr></thead>
+    <tbody>
+      {% for item in result.invalid_records %}
+      <tr><td>{{ item.row_number }}</td><td>{{ item.record.record_id }}</td><td>{{ item.errors | join('; ') }}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="text-success">All records passed validation.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No recent validation report available. Upload a CSV first.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Application Settings</h3>
+<div class="card stat-card p-3 mb-4">
+  <form method="post" class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Privacy Suppression Threshold (k)</label>
+      <input type="number" name="privacy_k_threshold" min="2" max="50" value="{{ settings.privacy_k_threshold }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Retention Period (days)</label>
+      <input type="number" name="retention_days" min="30" max="3650" value="{{ settings.retention_days }}" class="form-control">
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+    </div>
+  </form>
+</div>
+<div class="card stat-card p-3">
+  <h6>AWS / Storage Health Check</h6>
+  <pre class="mb-0 small">{{ aws_health | tojson(indent=2) }}</pre>
+</div>
+{% endblock %}

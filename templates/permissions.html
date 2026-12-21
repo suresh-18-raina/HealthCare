@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Role & Permission Matrix</h3>
+<div class="row g-3">
+  {% for role, perms in roles.items() %}
+  <div class="col-md-4">
+    <div class="card stat-card p-3">
+      <h5 class="text-primary">{{ role }}</h5>
+      <ul class="small mb-0">{% for p in perms %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

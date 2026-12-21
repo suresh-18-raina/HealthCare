@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">CSV Upload & Schema Validation</h3>
+<div class="card stat-card p-3 mb-4">
+  <form method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label class="form-label">Upload Synthetic Healthcare CSV (.csv only, max 10 MB)</label>
+      <input type="file" name="file" accept=".csv" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload & Validate</button>
+  </form>
+</div>
+{% if result %}
+<div class="card stat-card p-3">
+  <h5>Validation Summary</h5>
+  <p>Total: <strong>{{ result.total }}</strong> | Valid: <strong class="text-success">{{ result.valid_count }}</strong> | Quarantined: <strong class="text-danger">{{ result.invalid_count }}</strong></p>
+</div>
+{% endif %}
+{% endblock %}

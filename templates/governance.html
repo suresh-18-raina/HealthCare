@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Privacy Governance & Non-Diagnostic Scope</h3>
+<div class="card stat-card p-4">
+  <h5>Synthetic-Only Data Policy</h5>
+  <p>This platform processes exclusively artificial, non-diagnostic research records generated for educational demonstration. No real patient names, phone numbers, addresses, or clinical records are permitted.</p>
+  <h5>Small-Group Suppression (k-Anonymity Threshold)</h5>
+  <p>Groups below the configured threshold (default <code>k=5</code>) are suppressed in aggregate analytics. Aggregation and suppression reduce, but do not eliminate, disclosure risks.</p>
+  <h5>Non-Diagnostic Limitations</h5>
+  <p>Rule-based categorization reflects operational visit volume only and does not diagnose disease, predict outcomes, or recommend treatment. This application does not claim HIPAA or regulatory compliance.</p>
+</div>
+{% endblock %}

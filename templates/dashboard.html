@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Governance Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Total Records</small><h4>{{ stats.total_records }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Valid Records</small><h4 class="text-success">{{ stats.valid_records }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Quarantined</small><h4 class="text-warning">{{ stats.quarantined_records }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Datasets</small><h4 class="text-primary">{{ stats.datasets_count }}</h4></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card stat-card p-3">
+      <h6>Department Distribution (k={{ analytics.k_threshold }})</h6>
+      <canvas id="deptChart" height="180"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card stat-card p-3">
+      <h6>Categorization Distribution</h6>
+      <canvas id="catChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+<div class="card stat-card p-3">
+  <h6>Recent Audit Activity</h6>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Outcome</th></tr></thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr><td>{{ log.timestamp[:19] }}</td><td>{{ log.actor_id }}</td><td>{{ log.action }}</td><td>{{ log.resource }}</td><td><span class="badge bg-secondary">{{ log.outcome }}</span></td></tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted">No audit logs recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+const deptLabels = {{ analytics.departments.groups.keys() | list | tojson }};
+const deptData = {{ analytics.departments.groups.values() | map(attribute='count') | list | tojson }};
+new Chart(document.getElementById('deptChart'), {
+  type: 'bar',
+  data: { labels: deptLabels, datasets: [{ label: 'Records (suppressed=null)', data: deptData, backgroundColor: '#1d4ed8' }] }
+});
+const catLabels = {{ cat.distribution.keys() | list | tojson }};
+const catData = {{ cat.distribution.values() | list | tojson }};
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: ['#0ea5e9', '#1d4ed8', '#0b2545'] }] }
+});
+</script>
+{% endblock %}

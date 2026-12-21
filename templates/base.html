@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Healthcare Data Governance Vault{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vault.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="container-fluid">
+  <div class="row">
+    <nav class="col-md-2 d-md-block sidebar p-3">
+      <h6 class="text-white fw-bold mb-1">Analytics Vault</h6>
+      <small class="text-info d-block mb-3">Synthetic-Only • Non-Diagnostic</small>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      {% if has_permission('generate_data') %}<a href="{{ url_for('data_generator') }}">Synthetic Generator</a>{% endif %}
+      {% if has_permission('upload_data') %}<a href="{{ url_for('upload_csv') }}">Upload & Validate</a>{% endif %}
+      {% if has_permission('validate_data') %}<a href="{{ url_for('validation_view') }}">Validation Report</a>{% endif %}
+      {% if has_permission('manage_quarantine') %}<a href="{{ url_for('quarantine') }}">Quarantine</a>{% endif %}
+      {% if has_permission('view_analytics') %}<a href="{{ url_for('categorization') }}">Categorization</a>{% endif %}
+      {% if has_permission('view_analytics') %}<a href="{{ url_for('analytics') }}">Privacy Analytics</a>{% endif %}
+      {% if has_permission('manage_users') %}<a href="{{ url_for('users_view') }}">User Management</a>{% endif %}
+      {% if has_permission('manage_permissions') %}<a href="{{ url_for('permissions_view') }}">Roles & Permissions</a>{% endif %}
+      {% if has_permission('view_audit_logs') %}<a href="{{ url_for('audit_logs') }}">Audit Logs</a>{% endif %}
+      <a href="{{ url_for('governance') }}">Privacy Governance</a>
+      {% if has_permission('manage_settings') %}<a href="{{ url_for('settings_view') }}">Settings</a>{% endif %}
+      <hr class="border-light">
+      <div class="small text-light mb-2">
+        User: <strong>{{ current_user }}</strong><br>
+        Role: <span class="badge badge-role">{{ current_role }}</span><br>
+        Mode: <span class="badge bg-success">{{ storage_mode|upper }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="bg-danger text-white text-center">Logout</a>
+    </nav>
+    <main class="col-md-10 ms-sm-auto p-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

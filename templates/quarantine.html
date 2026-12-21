@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="fw-bold mb-3">Quarantine Management</h3>
+<div class="card stat-card p-3">
+  {% for item in items %}
+  <div class="border rounded p-3 mb-3">
+    <div class="d-flex justify-content-between">
+      <strong>{{ item.quarantine_id }} ({{ item.source_dataset }})</strong>
+      <span class="badge {% if item.status == 'RESOLVED' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ item.status }}</span>
+    </div>
+    <p class="text-danger small mb-2">Errors: {{ item.errors | join('; ') }}</p>
+    {% if item.status != 'RESOLVED' %}
+    <form method="post" class="row g-2">
+      <input type="hidden" name="quarantine_id" value="{{ item.quarantine_id }}">
+      <div class="col-md-2"><input name="record_id" class="form-control form-control-sm" value="{{ item.record.record_id }}" placeholder="SYN-..."></div>
+      <div class="col-md-2"><input name="age_group" class="form-control form-control-sm" value="{{ item.record.age_group }}" placeholder="age_group"></div>
+      <div class="col-md-2"><input name="department" class="form-control form-control-sm" value="{{ item.record.department }}" placeholder="department"></div>
+      <div class="col-md-1"><input name="visit_count" class="form-control form-control-sm" value="{{ item.record.visit_count }}" placeholder="visits"></div>
+      <div class="col-md-2"><input name="cohort" class="form-control form-control-sm" value="{{ item.record.cohort }}" placeholder="cohort"></div>
+      <div class="col-md-2"><input name="synthetic_timestamp" class="form-control form-control-sm" value="{{ item.record.synthetic_timestamp }}" placeholder="YYYY-MM-DD HH:MM:SS"></div>
+      <div class="col-md-1"><button class="btn btn-sm btn-success w-100">Fix</button></div>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No quarantined records.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "VaultDynamoDBAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:*:*:table/SyntheticHealthcareRecords",
+        "arn:aws:dynamodb:*:*:table/QuarantinedRecords",
+        "arn:aws:dynamodb:*:*:table/ApplicationUsers",
+        "arn:aws:dynamodb:*:*:table/AuditLogs",
+        "arn:aws:dynamodb:*:*:table/CategorizationRules",
+        "arn:aws:dynamodb:*:*:table/AggregateReports"
+      ]
+    }
+  ]
+}
