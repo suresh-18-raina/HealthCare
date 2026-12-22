@@ -12,3 +12,15 @@ out/*.json
 .pytest_cache/
 .vscode/
 *.log
+# Local database and private data
+instance/
+*.db
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env

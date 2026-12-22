@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MedVault{% endblock %} — Healthcare Data Governance Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/medvault.css') }}">
+</head>
+<body>
+  <aside class="mv-sidebar" id="mvSidebar">
+    <div class="mv-brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M12 8v8M8 12h8"/>
+      </svg>
+      <span class="mv-label">MedVault</span>
+    </div>
+    <nav class="mv-nav">
+      <a href="/"><span class="mv-label">Dashboard</span></a>
+      <a href="{{ url_for('persons.list_persons') }}" class="{% if request.endpoint == 'persons.list_persons' %}active{% endif %}">
+        <span class="mv-label">Person Records</span>
+      </a>
+      <a href="{{ url_for('persons.create_person') }}" class="{% if request.endpoint == 'persons.create_person' %}active{% endif %}">
+        <span class="mv-label">+ Create Person Record</span>
+      </a>
+      <a href="{{ url_for('audit.view_logs') }}" class="{% if request.endpoint == 'audit.view_logs' %}active{% endif %}">
+        <span class="mv-label">Audit Logs</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="mv-main">
+    <header class="mv-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="mvToggleSidebar" class="mv-btn mv-btn-outline" type="button">☰</button>
+        <strong>{% block page_title %}MedVault{% endblock %}</strong>
+      </div>
+      <div style="font-size:0.85rem;color:#64748B;">
+        Secure Healthcare Data · Governed Access
+      </div>
+    </header>
+
+    <main class="mv-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="mv-alert mv-alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/medvault.js') }}"></script>
+</body>
+</html>

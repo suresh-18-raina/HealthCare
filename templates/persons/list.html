@@ -1,0 +1,88 @@
+{% extends "base_medvault.html" %}
+{% block title %}Person Records{% endblock %}
+{% block page_title %}Person & Insurance Directory{% endblock %}
+
+{% block content %}
+<!-- Search, Filter & PII Masking Bar -->
+<div class="mv-card">
+  <form method="GET" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search name, ID, phone, policy..." style="padding:8px 12px;border:1px solid #CBD5E1;border-radius:6px;min-width:250px;">
+      <select name="insurance" style="padding:8px 12px;border:1px solid #CBD5E1;border-radius:6px;">
+        <option value="all" {% if insurance_filter == 'all' %}selected{% endif %}>All Insurance Status</option>
+        <option value="yes" {% if insurance_filter == 'yes' %}selected{% endif %}>Insured Only</option>
+        <option value="no" {% if insurance_filter == 'no' %}selected{% endif %}>Uninsured Only</option>
+      </select>
+      <button type="submit" class="mv-btn mv-btn-outline">Filter</button>
+    </div>
+    <div style="display:flex;gap:10px;">
+      {% if reveal_pii %}
+        <a href="{{ url_for('persons.list_persons', q=query, insurance=insurance_filter) }}" class="mv-btn mv-btn-outline">Mask PII</a>
+      {% else %}
+        <a href="{{ url_for('persons.list_persons', q=query, insurance=insurance_filter, reveal=1) }}" class="mv-btn mv-btn-outline">Reveal PII</a>
+      {% endif %}
+      <a href="{{ url_for('persons.create_person') }}" class="mv-btn mv-btn-primary">+ Create Person Record</a>
+    </div>
+  </form>
+</div>
+
+<!-- Quick Synthetic Generator Bar (Includes Name, Phone, Gender & Insurance Policy) -->
+<div class="mv-card">
+  <form method="POST" action="{{ url_for('persons.generate_persons') }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+    <strong style="color:#142B4A;">Quick Synthetic Generator:</strong>
+    <input type="number" name="count" value="5" min="1" max="200" style="width:90px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;" title="Number of records">
+    <input type="number" name="seed" placeholder="Seed (optional)" style="width:140px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;">
+    <button type="submit" class="mv-btn mv-btn-primary">Generate Records (Name, Phone, Insurance)</button>
+  </form>
+</div>
+
+<!-- Person Records Table -->
+<div class="mv-card mv-table-wrap">
+  <table class="mv-table">
+    <thead>
+      <tr>
+        <th>Record ID</th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Insurance</th>
+        <th>Policy No.</th>
+        <th>Type</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td><strong>{{ r.record_uid }}</strong></td>
+        <td>{{ r.full_name }}</td>
+        <td>{{ r.gender }}</td>
+        <td>{{ r.phone_number if reveal_pii else mask_phone(r.phone_number) }}</td>
+        <td>{{ (r.email or '—') if reveal_pii else mask_email(r.email) }}</td>
+        <td>
+          {% if r.has_insurance %}
+            <span class="mv-badge mv-badge-green">{{ r.insurance_provider }}</span>
+          {% else %}
+            <span class="mv-badge mv-badge-amber">Uninsured</span>
+          {% endif %}
+        </td>
+        <td>{{ (r.insurance_policy_number or '—') if reveal_pii else mask_policy_number(r.insurance_policy_number) }}</td>
+        <td><span class="mv-badge mv-badge-blue">{{ r.record_type }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('persons.delete_person', record_id=r.id) }}" onsubmit="return confirm('Delete this record?');">
+            <button type="submit" class="mv-btn mv-btn-danger" style="padding:5px 10px;font-size:0.8rem;">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="9" style="text-align:center;color:#64748B;padding:24px;">
+          No person records found. Click "+ Create Person Record" or use the Quick Synthetic Generator above.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

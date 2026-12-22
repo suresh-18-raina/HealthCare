@@ -1,0 +1,44 @@
+{% extends "base_medvault.html" %}
+{% block title %}Audit Logs{% endblock %}
+{% block page_title %}Tamper-Evident Audit Trail{% endblock %}
+
+{% block content %}
+<div class="mv-alert {% if is_valid %}mv-alert-success{% else %}mv-alert-danger{% endif %}">
+  {% if is_valid %}
+    Hash-Chain Integrity Verified: <strong>{{ checked_count }}</strong> audit records intact.
+  {% else %}
+    Integrity Warning: Chain mismatch detected near record ID <strong>{{ checked_count }}</strong>.
+  {% endif %}
+</div>
+
+<div class="mv-card mv-table-wrap">
+  <table class="mv-table">
+    <thead>
+      <tr>
+        <th>Timestamp (UTC)</th>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Resource ID</th>
+        <th>Status</th>
+        <th>Details</th>
+        <th>Entry Hash</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ log.actor }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td>{{ log.resource_id or '—' }}</td>
+        <td><span class="mv-badge mv-badge-green">{{ log.status }}</span></td>
+        <td>{{ log.details }}</td>
+        <td style="font-family:monospace;font-size:0.78rem;">{{ log.entry_hash[:16] }}…</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:#64748B;padding:24px;">No audit events recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

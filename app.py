@@ -1,6 +1,10 @@
 import csv
 import io
 import json
+import os
+from app.models import db
+from app.blueprints.persons import persons_bp
+from app.blueprints.audit import audit_bp
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import (
@@ -478,3 +482,13 @@ def api_health():
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", os.urandom(32))
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///medvault.db")
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+app.register_blueprint(persons_bp)
+app.register_blueprint(audit_bp)
+
+with app.app_context():
+    db.create_all()
