@@ -1,53 +1,245 @@
 {% extends "base.html" %}
+{% block title %}Dashboard — Healthcare Data Governance Vault{% endblock %}
+
 {% block content %}
-<h3 class="fw-bold mb-3">Governance Dashboard</h3>
-<div class="row g-3 mb-4">
-  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Total Records</small><h4>{{ stats.total_records }}</h4></div></div>
-  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Valid Records</small><h4 class="text-success">{{ stats.valid_records }}</h4></div></div>
-  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Quarantined</small><h4 class="text-warning">{{ stats.quarantined_records }}</h4></div></div>
-  <div class="col-md-3"><div class="card stat-card p-3"><small class="text-muted">Datasets</small><h4 class="text-primary">{{ stats.datasets_count }}</h4></div></div>
-</div>
-<div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="card stat-card p-3">
-      <h6>Department Distribution (k={{ analytics.k_threshold }})</h6>
-      <canvas id="deptChart" height="180"></canvas>
-    </div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h4 class="mb-0 fw-bold">Healthcare Data Governance Dashboard</h4>
+    <small class="text-muted">
+      Active Database: <code>{{ storage_mode|upper }}</code> •
+      Privacy Threshold: <code>k={{ analytics.get('k_threshold', 5) }}</code>
+    </small>
   </div>
-  <div class="col-md-6">
-    <div class="card stat-card p-3">
-      <h6>Categorization Distribution</h6>
-      <canvas id="catChart" height="180"></canvas>
-    </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('persons_bp.person_dashboard') }}" class="btn btn-sm btn-primary">Person Records</a>
+    {% if has_permission('generate_data') %}
+      <a href="{{ url_for('data_generator') }}" class="btn btn-sm btn-outline-primary">Synthetic Generator</a>
+    {% endif %}
+    {% if has_permission('upload_data') %}
+      <a href="{{ url_for('upload_csv') }}" class="btn btn-sm btn-outline-secondary">Upload CSV</a>
+    {% endif %}
   </div>
 </div>
-<div class="card stat-card p-3">
-  <h6>Recent Audit Activity</h6>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total Records</div>
+        <h3 class="fw-bold mb-0">{{ stats.total_records }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Valid Records</div>
+        <h3 class="fw-bold text-success mb-0">{{ stats.valid_records }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Invalid (Active)</div>
+        <h3 class="fw-bold text-danger mb-0">{{ stats.invalid_records }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Quarantined Total</div>
+        <h3 class="fw-bold text-warning mb-0">{{ stats.quarantined_records }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="text-muted small">Datasets</div>
+        <h3 class="fw-bold text-primary mb-0">{{ stats.datasets_count }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Records by Department (Privacy-Safe)</span>
+        {% if has_permission('view_analytics') %}
+          <a href="{{ url_for('analytics') }}" class="small text-decoration-none">Full Analytics →</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div style="position: relative; height: 270px;">
+          <canvas id="deptChart"></canvas>
+        </div>
+        <small class="text-muted d-block mt-2">
+          Groups below the k-anonymity threshold may show as suppressed in tooltips.
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Visit Categorization Distribution</span>
+        {% if has_permission('view_analytics') %}
+          <a href="{{ url_for('categorization') }}" class="small text-decoration-none">Rules & Details →</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div style="position: relative; height: 270px;">
+          <canvas id="catChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Audit Activity -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Recent Audit Activity</span>
+    {% if has_permission('view_audit_logs') %}
+      <a href="{{ url_for('audit_logs') }}" class="small text-decoration-none">View All Logs →</a>
+    {% endif %}
+  </div>
   <div class="table-responsive">
-    <table class="table table-sm mb-0">
-      <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Outcome</th></tr></thead>
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Resource</th>
+          <th>Outcome</th>
+          <th>Details</th>
+        </tr>
+      </thead>
       <tbody>
         {% for log in recent_logs %}
-        <tr><td>{{ log.timestamp[:19] }}</td><td>{{ log.actor_id }}</td><td>{{ log.action }}</td><td>{{ log.resource }}</td><td><span class="badge bg-secondary">{{ log.outcome }}</span></td></tr>
+        {% set ts = log.get('timestamp') or log.get('created_at') or '' %}
+        {% set out = log.get('outcome') or log.get('status') or '—' %}
+        <tr>
+          <td class="text-nowrap small">{{ ts[:19].replace('T', ' ') if ts else '—' }}</td>
+          <td>{{ log.get('actor') or log.get('username') or '—' }}</td>
+          <td><code class="small">{{ log.get('action') or '—' }}</code></td>
+          <td class="small">{{ log.get('resource') or log.get('target') or '—' }}</td>
+          <td>
+            {% if out == 'SUCCESS' %}
+              <span class="badge bg-success">{{ out }}</span>
+            {% elif out in ('FAILED', 'DENIED', 'ERROR') %}
+              <span class="badge bg-danger">{{ out }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ out }}</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ log.get('details') or '—' }}</td>
+        </tr>
         {% else %}
-        <tr><td colspan="5" class="text-muted">No audit logs recorded yet.</td></tr>
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">No audit events recorded yet.</td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+
+<!-- Jinja2-to-JS Bridge -->
+<div id="dashboard-chart-data" hidden
+     data-dept-labels="{{ analytics.get('departments', {}).get('groups', {}).keys() | list | tojson | forceescape }}"
+     data-dept-values="{{ analytics.get('departments', {}).get('groups', {}).values() | map(attribute='display') | list | tojson | forceescape }}"
+     data-cat-labels="{{ cat.get('distribution', {}).keys() | list | tojson | forceescape }}"
+     data-cat-values="{{ cat.get('distribution', {}).values() | list | tojson | forceescape }}">
+</div>
+
 <script>
-const deptLabels = {{ analytics.departments.groups.keys() | list | tojson }};
-const deptData = {{ analytics.departments.groups.values() | map(attribute='count') | list | tojson }};
-new Chart(document.getElementById('deptChart'), {
-  type: 'bar',
-  data: { labels: deptLabels, datasets: [{ label: 'Records (suppressed=null)', data: deptData, backgroundColor: '#1d4ed8' }] }
-});
-const catLabels = {{ cat.distribution.keys() | list | tojson }};
-const catData = {{ cat.distribution.values() | list | tojson }};
-new Chart(document.getElementById('catChart'), {
-  type: 'doughnut',
-  data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: ['#0ea5e9', '#1d4ed8', '#0b2545'] }] }
+document.addEventListener("DOMContentLoaded", function () {
+  const dataEl = document.getElementById("dashboard-chart-data");
+  if (!dataEl || typeof Chart === "undefined") {
+    return;
+  }
+
+  const deptLabels = JSON.parse(dataEl.dataset.deptLabels || "[]");
+  const deptRaw = JSON.parse(dataEl.dataset.deptValues || "[]");
+  const deptNumeric = deptRaw.map(function (value) {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
+  });
+
+  const catLabels = JSON.parse(dataEl.dataset.catLabels || "[]");
+  const catValues = JSON.parse(dataEl.dataset.catValues || "[]").map(function (value) {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
+  });
+
+  const deptCanvas = document.getElementById("deptChart");
+  if (deptCanvas) {
+    new Chart(deptCanvas, {
+      type: "bar",
+      data: {
+        labels: deptLabels.length ? deptLabels : ["No Data"],
+        datasets: [{
+          label: "Records",
+          data: deptNumeric.length ? deptNumeric : [0],
+          backgroundColor: "#2563EB",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const raw = deptRaw[ctx.dataIndex];
+                if (raw !== undefined && raw !== null && raw !== "") {
+                  return " " + raw;
+                }
+                return " " + ctx.parsed.y;
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  const catCanvas = document.getElementById("catChart");
+  if (catCanvas) {
+    new Chart(catCanvas, {
+      type: "doughnut",
+      data: {
+        labels: catLabels.length ? catLabels : ["No Data"],
+        datasets: [{
+          data: catValues.length ? catValues : [1],
+          backgroundColor: catValues.length
+            ? ["#2563EB", "#16A34A", "#D97706", "#DC2626", "#64748B", "#0EA5E9"]
+            : ["#E2E8F0"]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom" }
+        }
+      }
+    });
+  }
 });
 </script>
 {% endblock %}

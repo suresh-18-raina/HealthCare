@@ -15,6 +15,7 @@
       <h6 class="text-white fw-bold mb-1">Analytics Vault</h6>
       <small class="text-info d-block mb-3">Synthetic-Only • Non-Diagnostic</small>
       <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('persons_bp.person_dashboard') }}">Person Records</a>
       {% if has_permission('generate_data') %}<a href="{{ url_for('data_generator') }}">Synthetic Generator</a>{% endif %}
       {% if has_permission('upload_data') %}<a href="{{ url_for('upload_csv') }}">Upload & Validate</a>{% endif %}
       {% if has_permission('validate_data') %}<a href="{{ url_for('validation_view') }}">Validation Report</a>{% endif %}

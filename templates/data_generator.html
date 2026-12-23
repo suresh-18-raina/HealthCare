@@ -1,80 +1,170 @@
 {% extends "base.html" %}
+{% block title %}Synthetic Dataset Generator — Healthcare Data Governance Vault{% endblock %}
+
 {% block content %}
-<h3 class="fw-bold mb-3">Synthetic Data Generator</h3>
-<div class="card stat-card p-4 mb-4">
-  <form method="post">
-    <div class="row g-3 mb-3">
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Number of Records (1–5000)</label>
-        <input type="number" name="count" class="form-control" min="1" max="5000" value="50" required>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Min Visits (1–100)</label>
-        <input type="number" name="min_visits" class="form-control" min="1" max="100" value="1" required>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Max Visits (1–100)</label>
-        <input type="number" name="max_visits" class="form-control" min="1" max="100" value="18" required>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Date Range (Days Back)</label>
-        <input type="number" name="days_back" class="form-control" min="1" max="1095" value="180" required>
-      </div>
-    </div>
-
-    <div class="row g-3 mb-3">
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Select Age Groups</label>
-        <div class="border rounded p-2 bg-white">
-          {% for a in age_groups %}
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="age_groups" value="{{ a }}" id="age_{{ loop.index }}" checked>
-            <label class="form-check-label" for="age_{{ loop.index }}">{{ a }}</label>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Select Departments</label>
-        <div class="border rounded p-2 bg-white">
-          {% for d in departments %}
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="departments" value="{{ d }}" id="dept_{{ loop.index }}" checked>
-            <label class="form-check-label" for="dept_{{ loop.index }}">{{ d }}</label>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Select Research Cohorts</label>
-        <div class="border rounded p-2 bg-white">
-          {% for c in cohorts %}
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="cohorts" value="{{ c }}" id="cohort_{{ loop.index }}" checked>
-            <label class="form-check-label" for="cohort_{{ loop.index }}">{{ c }}</label>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Generate Selected Details & Save CSV</button>
-  </form>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h4 class="mb-0 fw-bold">Synthetic Person Dataset Generator</h4>
+    <small class="text-muted">
+      Generates synthetic datasets in <strong>Person Record format</strong> (Name, Phone, Gender, Address, Insurance Policy) and stores them in <code>storage/patients.db</code>.
+    </small>
+  </div>
+  <a href="{{ url_for('persons_bp.person_dashboard') }}" class="btn btn-outline-primary btn-sm">
+    View Stored Persons DB →
+  </a>
 </div>
 
+<!-- Generation Form -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white fw-semibold">Configure Synthetic Person Dataset</div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('data_generator') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Record Count *</label>
+          <input type="number" name="count" class="form-control" value="10" min="1" max="5000" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Insurance Coverage Rate</label>
+          <select name="insurance_ratio" class="form-select">
+            <option value="80" selected>80% Insured / 20% Uninsured</option>
+            <option value="100">100% Insured</option>
+            <option value="50">50% Insured / 50% Uninsured</option>
+            <option value="0">0% Insured (All Uninsured)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Random Seed</label>
+          <input type="number" name="seed" class="form-control" placeholder="Optional">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Min Visits</label>
+          <input type="number" name="min_visits" class="form-control" value="1" min="1" max="100" required>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label small fw-semibold">Max</label>
+          <input type="number" name="max_visits" class="form-control" value="18" min="1" max="100" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Days Back</label>
+          <input type="number" name="days_back" class="form-control" value="180" min="1" max="1095" required>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold d-block">Genders *</label>
+          {% for g in genders %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="genders" value="{{ g }}" id="gen_{{ loop.index }}" checked>
+            <label class="form-check-label small" for="gen_{{ loop.index }}">{{ g }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold d-block">Age Groups *</label>
+          {% for ag in age_groups %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="age_groups" value="{{ ag }}" id="age_{{ loop.index }}" checked>
+            <label class="form-check-label small" for="age_{{ loop.index }}">{{ ag }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold d-block">Departments *</label>
+          {% for dept in departments %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="departments" value="{{ dept }}" id="dept_{{ loop.index }}" checked>
+            <label class="form-check-label small" for="dept_{{ loop.index }}">{{ dept }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold d-block">Cohorts *</label>
+          {% for c in cohorts %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="cohorts" value="{{ c }}" id="coh_{{ loop.index }}" checked>
+            <label class="form-check-label small" for="coh_{{ loop.index }}">{{ c }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Generate Dataset & Save to Database</button>
+        <span class="badge bg-info text-dark">SYNTHETIC DATA ONLY — NON-IDENTIFYING PLACEHOLDERS</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Preview of Generated Person Records -->
 {% if generated %}
-<div class="card stat-card p-3 mb-4">
-  <h6>Preview of Generated Records (First {{ generated|length }})</h6>
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="fw-semibold">
+      Preview: First {{ generated|length }} Generated Person Records
+      {% if filename %}<small class="text-muted ms-2">({{ filename }})</small>{% endif %}
+    </span>
+    <div class="d-flex gap-2">
+      {% if filename and has_permission('view_individual_records') %}
+        <a href="{{ url_for('download_dataset', filename=filename) }}" class="btn btn-sm btn-outline-success">Download CSV</a>
+      {% endif %}
+      <a href="{{ url_for('persons_bp.person_dashboard', q=filename or '') }}" class="btn btn-sm btn-outline-primary">Open This Batch in Person Records</a>
+    </div>
+  </div>
   <div class="table-responsive">
-    <table class="table table-sm mb-0">
-      <thead><tr><th>Record ID</th><th>Age Group</th><th>Department</th><th>Visits</th><th>Cohort</th><th>Timestamp</th></tr></thead>
+    <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.84rem;">
+      <thead class="table-light">
+        <tr>
+          <th>Person ID</th>
+          <th>Full Name</th>
+          <th>Gender</th>
+          <th>DOB (Age)</th>
+          <th>Blood</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Address / City / State</th>
+          <th>Insurance</th>
+          <th>Policy No.</th>
+          <th>Plan</th>
+          <th>Coverage</th>
+          <th>Valid Until</th>
+          <th>Emergency Contact</th>
+          <th>Department</th>
+          <th>Diagnosis</th>
+        </tr>
+      </thead>
       <tbody>
         {% for r in generated %}
         <tr>
-          <td>{{ r.record_id }}</td><td>{{ r.age_group }}</td><td>{{ r.department }}</td>
-          <td>{{ r.visit_count }}</td><td>{{ r.cohort }}</td><td>{{ r.synthetic_timestamp }}</td>
+          <td class="text-nowrap"><strong>{{ r.person_uid }}</strong></td>
+          <td class="text-nowrap">{{ r.full_name }}</td>
+          <td>{{ r.gender }}</td>
+          <td class="text-nowrap">{{ r.date_of_birth }} ({{ r.age }})</td>
+          <td>{{ r.blood_group }}</td>
+          <td class="text-nowrap">{{ r.phone_number }}</td>
+          <td class="text-nowrap">{{ r.email }}</td>
+          <td class="text-nowrap">{{ r.address }}, {{ r.city }}, {{ r.state }} - {{ r.postal_code }}</td>
+          <td class="text-nowrap">
+            {% if r.has_insurance %}
+              <span class="badge bg-success">{{ r.insurance_provider }}</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Uninsured</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">{{ r.insurance_policy_number or '—' }}</td>
+          <td class="text-nowrap">{{ r.insurance_plan_type or '—' }}</td>
+          <td class="text-nowrap">{% if r.insurance_coverage_amount is not none %}{{ "{:,.2f}".format(r.insurance_coverage_amount) }}{% else %}—{% endif %}</td>
+          <td class="text-nowrap">{{ r.insurance_valid_until or '—' }}</td>
+          <td class="text-nowrap">{{ r.emergency_contact_name }} ({{ r.emergency_contact_phone }})</td>
+          <td>{{ r.department }}</td>
+          <td class="text-nowrap">{{ r.primary_diagnosis }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -83,20 +173,55 @@
 </div>
 {% endif %}
 
-{% if datasets %}
-<div class="card stat-card p-3">
-  <h6>Generated & Uploaded Datasets</h6>
-  <table class="table table-sm mb-0">
-    <thead><tr><th>Filename</th><th>Count</th><th>Source</th><th>Created By</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for d in datasets %}
-      <tr>
-        <td>{{ d.filename }}</td><td>{{ d.count }}</td><td>{{ d.source }}</td><td>{{ d.created_by }}</td>
-        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_dataset', filename=d.filename) }}">Download CSV</a></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- Dataset History -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-semibold">Generated & Uploaded Datasets</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Filename</th>
+          <th>Source</th>
+          <th>Format</th>
+          <th>Records</th>
+          <th>Created By</th>
+          <th>Created At (UTC)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in datasets %}
+        <tr>
+          <td><strong>{{ d.filename }}</strong></td>
+          <td><span class="badge bg-secondary">{{ d.get('source', 'generator') }}</span></td>
+          <td>
+            {% if d.get('format') == 'person_records' %}
+              <span class="badge bg-primary">Person Records</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">Legacy Summary</span>
+            {% endif %}
+          </td>
+          <td>{{ d.get('count', 0) }}</td>
+          <td>{{ d.get('created_by', '—') }}</td>
+          <td>{{ d.get('created_at', '—')[:19].replace('T', ' ') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if d.get('format') == 'person_records' %}
+                <a href="{{ url_for('persons_bp.person_dashboard', q=d.filename) }}" class="btn btn-sm btn-outline-primary">View in DB</a>
+              {% endif %}
+              {% if has_permission('view_individual_records') %}
+                <a href="{{ url_for('download_dataset', filename=d.filename) }}" class="btn btn-sm btn-outline-success">CSV</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No datasets generated yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
-{% endif %}
 {% endblock %}

@@ -2,23 +2,19 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "VaultDynamoDBAccess",
+      "Sid": "HealthcareVaultDynamoDBAccess",
       "Effect": "Allow",
       "Action": [
+        "dynamodb:DescribeTable",
         "dynamodb:GetItem",
         "dynamodb:PutItem",
         "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:BatchWriteItem",
         "dynamodb:Query",
         "dynamodb:Scan"
       ],
-      "Resource": [
-        "arn:aws:dynamodb:*:*:table/SyntheticHealthcareRecords",
-        "arn:aws:dynamodb:*:*:table/QuarantinedRecords",
-        "arn:aws:dynamodb:*:*:table/ApplicationUsers",
-        "arn:aws:dynamodb:*:*:table/AuditLogs",
-        "arn:aws:dynamodb:*:*:table/CategorizationRules",
-        "arn:aws:dynamodb:*:*:table/AggregateReports"
-      ]
+      "Resource": "arn:aws:dynamodb:ap-south-1:187674573179:table/hc_vault_*"
     }
   ]
 }

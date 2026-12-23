@@ -1,32 +1,45 @@
-"""Create DynamoDB tables with AWS-managed encryption at rest."""
+import os
 import boto3
-from config import Config
+from botocore.exceptions import ClientError
 
-TABLES = [
-    (Config.DYNAMODB_RECORDS_TABLE, "record_id"),
-    (Config.DYNAMODB_QUARANTINE_TABLE, "quarantine_id"),
-    (Config.DYNAMODB_USERS_TABLE, "user_id"),
-    (Config.DYNAMODB_AUDIT_TABLE, "log_id"),
-    (Config.DYNAMODB_RULES_TABLE, "rule_id"),
-    (Config.DYNAMODB_REPORTS_TABLE, "report_id"),
-]
+REGION = os.environ.get("AWS_REGION", "ap-south-1")
+PREFIX = os.environ.get("DYNAMODB_TABLE_PREFIX", "hc_vault")
+
+TABLE_KEYS = {
+    f"{PREFIX}_persons": "person_uid",
+    f"{PREFIX}_settings": "setting_key",
+    f"{PREFIX}_users": "item_id",
+    f"{PREFIX}_rules": "item_id",
+    f"{PREFIX}_records": "item_id",
+    f"{PREFIX}_quarantine": "item_id",
+    f"{PREFIX}_datasets": "item_id",
+    f"{PREFIX}_audit_logs": "item_id",
+    f"{PREFIX}_reports": "item_id",
+}
 
 
-def create_tables():
-    client = boto3.client("dynamodb", region_name=Config.AWS_REGION)
-    for table_name, pk in TABLES:
+def main():
+    ddb = boto3.client("dynamodb", region_name=REGION)
+    for table_name, pk in TABLE_KEYS.items():
         try:
-            client.create_table(
-                TableName=table_name,
-                KeySchema=[{"AttributeName": pk, "KeyType": "HASH"}],
-                AttributeDefinitions=[{"AttributeName": pk, "AttributeType": "S"}],
-                BillingMode="PAY_PER_REQUEST",
-                SSESpecification={"Enabled": True},
-            )
-            print(f"[CREATED] {table_name} (PK={pk})")
-        except client.exceptions.ResourceInUseException:
-            print(f"[EXISTS] {table_name}")
+            ddb.describe_table(TableName=table_name)
+            print(f"[SKIP] Already exists: {table_name}")
+            continue
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "ResourceNotFoundException":
+                raise
+
+        print(f"[CREATE] {table_name} (PK={pk}) ...")
+        ddb.create_table(
+            TableName=table_name,
+            KeySchema=[{"AttributeName": pk, "KeyType": "HASH"}],
+            AttributeDefinitions=[{"AttributeName": pk, "AttributeType": "S"}],
+            BillingMode="PAY_PER_REQUEST",
+        )
+        waiter = ddb.get_waiter("table_exists")
+        waiter.wait(TableName=table_name)
+        print(f"[ACTIVE] {table_name}")
 
 
 if __name__ == "__main__":
-    create_tables()
+    main()

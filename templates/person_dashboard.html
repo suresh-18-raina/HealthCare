@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Person Records — Healthcare Data Governance Vault{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h4 class="mb-0 fw-bold">Person Records Dashboard</h4>
+    <small class="text-muted">Stored persistently in database (<code>{{ storage_mode|upper }}</code>)</small>
+  </div>
+  {% if has_permission('generate_data') %}
+    <a href="{{ url_for('data_generator') }}" class="btn btn-outline-primary btn-sm">Open Synthetic Generator →</a>
+  {% endif %}
+</div>
+
+<!-- Live Database KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Total Persons in Database</div>
+        <h3 class="fw-bold mb-0">{{ stats.total }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Insured Persons</div>
+        <h3 class="fw-bold text-success mb-0">{{ stats.insured }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Uninsured Persons</div>
+        <h3 class="fw-bold text-warning mb-0">{{ stats.uninsured }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Single Person Form -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white fw-semibold">Create Single Person Record</div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('persons_bp.create_single_person') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Full Name *</label>
+          <input type="text" name="full_name" class="form-control" placeholder="e.g., Aarav Sharma" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Gender *</label>
+          <select name="gender" class="form-select" required>
+            <option value="">Select...</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Phone Number *</label>
+          <input type="tel" name="phone_number" class="form-control" placeholder="+91 9876543210" required>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Date of Birth</label>
+          <input type="date" name="date_of_birth" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Age</label>
+          <input type="number" name="age" min="0" max="125" class="form-control" placeholder="Years">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Blood Group</label>
+          <select name="blood_group" class="form-select">
+            <option value="">Unknown</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="person@example.com">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Street Address</label>
+          <input type="text" name="address" class="form-control" placeholder="House No, Street">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">City</label>
+          <input type="text" name="city" class="form-control" placeholder="City">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">State</label>
+          <input type="text" name="state" class="form-control" placeholder="State">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Postal Code</label>
+          <input type="text" name="postal_code" class="form-control" placeholder="PIN">
+        </div>
+      </div>
+
+      <!-- Insurance Policy Section -->
+      <div class="p-3 bg-light rounded border mb-3">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Has Insurance Policy?</label>
+            <select name="has_insurance" id="has_insurance" class="form-select">
+              <option value="yes">Yes — Insured</option>
+              <option value="no">No — Uninsured</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="insuranceBox" class="row g-3 mt-1">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Insurance Provider</label>
+            <input type="text" name="insurance_provider" class="form-control" placeholder="e.g., Star Health / HDFC ERGO">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Policy Number</label>
+            <input type="text" name="insurance_policy_number" class="form-control" placeholder="e.g., POL-2026-1001">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Plan Type</label>
+            <select name="insurance_plan_type" class="form-select">
+              <option value="Individual">Individual</option>
+              <option value="Family Floater">Family Floater</option>
+              <option value="Employer Group">Employer Group</option>
+              <option value="Government Scheme">Government Scheme</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Coverage Amount</label>
+            <input type="number" step="0.01" name="insurance_coverage_amount" class="form-control" placeholder="e.g., 500000">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Valid Until</label>
+            <input type="date" name="insurance_valid_until" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency & Clinical -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Emergency Contact Name</label>
+          <input type="text" name="emergency_contact_name" class="form-control" placeholder="Contact person">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Emergency Contact Phone</label>
+          <input type="tel" name="emergency_contact_phone" class="form-control" placeholder="+91 ...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Department</label>
+          <input type="text" name="department" class="form-control" placeholder="e.g., Cardiology">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Primary Diagnosis / Notes</label>
+          <input type="text" name="primary_diagnosis" class="form-control" placeholder="Optional">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save Person to Database</button>
+    </form>
+  </div>
+</div>
+
+<!-- Stored Persons Table -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="fw-semibold">Stored Person Records</span>
+    <form method="GET" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" style="min-width: 240px;" placeholder="Search name, ID, phone, city, policy, dataset...">
+      <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Gender</th>
+          <th>Phone</th>
+          <th>City / Address</th>
+          <th>Insurance</th>
+          <th>Policy No.</th>
+          <th>Department</th>
+          <th>Source</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in persons %}
+        <tr>
+          <td class="text-nowrap"><strong>{{ p.person_uid }}</strong></td>
+          <td class="text-nowrap">{{ p.full_name }}</td>
+          <td>{{ p.gender }}</td>
+          <td class="text-nowrap">{{ p.phone_number }}</td>
+          <td class="text-nowrap">{{ p.city or p.address or '—' }}</td>
+          <td class="text-nowrap">
+            {% if p.has_insurance %}
+              <span class="badge bg-success">{{ p.insurance_provider or 'Insured' }}</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Uninsured</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">{{ p.insurance_policy_number or '—' }}</td>
+          <td>{{ p.department or '—' }}</td>
+          <td>
+            {% if p.record_source == 'SYNTHETIC' %}
+              <span class="badge bg-info text-dark" title="{{ p.dataset_name or '' }}">SYNTHETIC</span>
+            {% else %}
+              <span class="badge bg-secondary">MANUAL</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('persons_bp.view_single_person', person_uid=p.person_uid) }}" class="btn btn-sm btn-outline-primary">View</a>
+              <form method="POST" action="{{ url_for('persons_bp.delete_single_person', person_uid=p.person_uid) }}" onsubmit="return confirm('Delete this person from database?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" class="text-center text-muted py-4">
+            No persons stored yet. Fill the form above or run the Synthetic Generator to add records to the database.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const insSelect = document.getElementById("has_insurance");
+  const insBox = document.getElementById("insuranceBox");
+  if (!insSelect || !insBox) {
+    return;
+  }
+  function toggleInsuranceBox() {
+    insBox.style.display = insSelect.value === "yes" ? "flex" : "none";
+  }
+  insSelect.addEventListener("change", toggleInsuranceBox);
+  toggleInsuranceBox();
+});
+</script>
+{% endblock %}

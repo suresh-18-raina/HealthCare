@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ person.full_name }} — Person Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0 fw-bold">{{ person.full_name }}</h4>
+    <small class="text-muted">Record ID: <strong>{{ person.person_uid }}</strong></small>
+  </div>
+  <a href="{{ url_for('persons_bp.person_dashboard') }}" class="btn btn-outline-secondary btn-sm">← Back to Person Records</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-header bg-white fw-semibold">Personal Demographics</div>
+  <div class="card-body row g-3">
+    <div class="col-md-4"><div class="text-muted small">Person ID</div><strong>{{ person.person_uid }}</strong></div>
+    <div class="col-md-4"><div class="text-muted small">Full Name</div>{{ person.full_name }}</div>
+    <div class="col-md-4"><div class="text-muted small">Gender</div>{{ person.gender }}</div>
+    <div class="col-md-4"><div class="text-muted small">Date of Birth</div>{{ person.date_of_birth or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Age</div>{{ person.age if person.age is not none else '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Blood Group</div>{{ person.blood_group or '—' }}</div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-header bg-white fw-semibold">Contact & Address</div>
+  <div class="card-body row g-3">
+    <div class="col-md-4"><div class="text-muted small">Phone Number</div>{{ person.phone_number }}</div>
+    <div class="col-md-4"><div class="text-muted small">Email</div>{{ person.email or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Street Address</div>{{ person.address or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">City</div>{{ person.city or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">State</div>{{ person.state or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Postal Code</div>{{ person.postal_code or '—' }}</div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-header bg-white fw-semibold">Insurance Policy Details</div>
+  <div class="card-body">
+    {% if person.has_insurance %}
+    <div class="row g-3">
+      <div class="col-md-4"><div class="text-muted small">Status</div><span class="badge bg-success">Insured</span></div>
+      <div class="col-md-4"><div class="text-muted small">Provider</div>{{ person.insurance_provider or '—' }}</div>
+      <div class="col-md-4"><div class="text-muted small">Policy Number</div>{{ person.insurance_policy_number or '—' }}</div>
+      <div class="col-md-4"><div class="text-muted small">Plan Type</div>{{ person.insurance_plan_type or '—' }}</div>
+      <div class="col-md-4"><div class="text-muted small">Coverage Amount</div>{% if person.insurance_coverage_amount is not none %}{{ "{:,.2f}".format(person.insurance_coverage_amount) }}{% else %}—{% endif %}</div>
+      <div class="col-md-4"><div class="text-muted small">Valid Until</div>{{ person.insurance_valid_until or '—' }}</div>
+    </div>
+    {% else %}
+    <span class="badge bg-warning text-dark">Uninsured</span>
+    <span class="text-muted ms-2">No active insurance policy recorded.</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-semibold">Emergency Contact & Clinical Info</div>
+  <div class="card-body row g-3">
+    <div class="col-md-4"><div class="text-muted small">Emergency Contact</div>{{ person.emergency_contact_name or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Emergency Phone</div>{{ person.emergency_contact_phone or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Department</div>{{ person.department or '—' }}</div>
+    <div class="col-md-8"><div class="text-muted small">Primary Diagnosis</div>{{ person.primary_diagnosis or '—' }}</div>
+    <div class="col-md-4"><div class="text-muted small">Saved At</div>{{ person.created_at }}</div>
+  </div>
+</div>
+{% endblock %}
